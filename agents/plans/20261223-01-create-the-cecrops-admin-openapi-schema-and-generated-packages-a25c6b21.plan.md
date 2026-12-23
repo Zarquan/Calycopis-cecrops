@@ -39,6 +39,7 @@ Date: 2026-12-23
 Scope: `Calycopis-cecrops` — the admin web-service schema, project scaffolding, code generation, and generated Python/Java/Spring packages. No broker code, database or broker tests.
 Issue: [uksrc/Calycopis-openapi#43](https://github.com/uksrc/Calycopis-openapi/issues/43) — create an OpenAPI schema for the admin interface.
 Branch: `20261223-zrq-admin-openapi`.
+Result: [`66ec4bf`](https://github.com/Zarquan/Calycopis-cecrops/commit/66ec4bfae5d12ef1e74a13422c08174e3be1eb89) — implementation commit on the fork; upstream PR and YAML-test issue links are pending manual creation.
 
 ## Goal
 
@@ -421,11 +422,14 @@ The work is complete when:
 
 ## Status
 
-status: pending
-details: Plan written and revised for review. YAML client transport is optional,
-  generated clients follow the JSON-only `Calycopis-openapi` pattern, and a
-  follow-up upstream issue for curl-based YAML transport tests is a plan step.
-  No implementation, branch commits or packages yet.
+status: on-hold
+details: Implementation is complete, verified and committed as
+  [`66ec4bf`](https://github.com/Zarquan/Calycopis-cecrops/commit/66ec4bfae5d12ef1e74a13422c08174e3be1eb89).
+  The branch `20261223-zrq-admin-openapi` is pushed to the `Zarquan` fork. The
+  upstream pull request and the curl-based YAML transport test issue are being
+  opened manually by the repository owner because the available GitHub tokens
+  lack `Pull requests: write` and `Issues: write` permissions. Resume and mark
+  this plan implemented when those links exist.
 
 ## AIMetrics
 
@@ -448,6 +452,16 @@ AIMetrics: [
     "model": "deepseek-v4.1-flash-1017",
     "contribution": {
       "value": 15,
+      "units": "%"
+      }
+    },
+    {
+    "interval": "2026-12-23T16:36:53/2026-12-23T17:06:45",
+    "name": "@deepseek-ai/dsh",
+    "version": "0.2.2-rc.5",
+    "model": "deepseek-v4.1-flash-1017",
+    "contribution": {
+      "value": 100,
       "units": "%"
       }
     }
