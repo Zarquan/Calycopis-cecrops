@@ -31,6 +31,16 @@
         "value": 2,
         "units": "%"
         }
+      },
+      {
+      "interval": "2026-12-23T18:17:33/2026-12-23T18:19:46",
+      "name": "@deepseek-ai/dsh",
+      "version": "0.2.2-rc.5",
+      "model": "deepseek-v4.1-flash-1017",
+      "contribution": {
+        "value": 1,
+        "units": "%"
+        }
       }
     ]
 -->
@@ -98,6 +108,12 @@ use JSON. YAML client transport is intentionally not implemented. The server's
 YAML transport is therefore not exercised by the generated client tests; the
 upstream [issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2) tracks
 the follow-up curl-based tests.
+
+Allocation creation currently returns `303` with a `Location` header. The
+generated Java client treats that as an error because the operation has no 2xx
+response; [issue #4](https://github.com/uksrc/Calycopis-cecrops/issues/4)
+recommends changing both allocation create operations to `201 Created` with a
+response body.
 
 ## Getting started
 

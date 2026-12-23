@@ -429,8 +429,11 @@ details: Implemented in commits
   and opened as [PR #3](https://github.com/uksrc/Calycopis-cecrops/pull/3).
   The schema, Java client, Spring stubs and Python client build, and the schema
   and Python client tests pass locally. The curl-based YAML transport follow-up
-  is [issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2). The CI
-  workflow is added; no status checks are attached to the PR yet.
+  is [issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2). The
+  allocation-create `303` response is the subject of the follow-up
+  [issue #4](https://github.com/uksrc/Calycopis-cecrops/issues/4), which
+  recommends changing it to `201`. The CI workflow is added; no status checks
+  are attached to the PR yet.
 
 ## AIMetrics
 
@@ -473,6 +476,16 @@ AIMetrics: [
     "model": "deepseek-v4.1-flash-1017",
     "contribution": {
       "value": 5,
+      "units": "%"
+      }
+    },
+    {
+    "interval": "2026-12-23T18:17:33/2026-12-23T18:19:46",
+    "name": "@deepseek-ai/dsh",
+    "version": "0.2.2-rc.5",
+    "model": "deepseek-v4.1-flash-1017",
+    "contribution": {
+      "value": 1,
       "units": "%"
       }
     }

@@ -31,6 +31,16 @@
         "value": 2,
         "units": "%"
         }
+      },
+      {
+      "interval": "2026-12-23T18:17:33/2026-12-23T18:19:46",
+      "name": "@deepseek-ai/dsh",
+      "version": "0.2.2-rc.5",
+      "model": "deepseek-v4.1-flash-1017",
+      "contribution": {
+        "value": 1,
+        "units": "%"
+        }
       }
     ]
 -->
@@ -96,7 +106,9 @@ OpenAPI schema and generated packages for the Calycopis-broker admin API.
 * Every error response uses `application/problem+json` and the
   `CecropsProblemDetails` schema. Errors are not negotiated through `Accept`.
 * Successful writes use `200`, `201`, `303` with `Location`, or `204` in line
-  with the existing broker behaviour.
+  with the existing broker behaviour. Allocation creation is currently the only
+  `303` success; [issue #4](https://github.com/uksrc/Calycopis-cecrops/issues/4)
+  recommends changing it to `201` with a response body.
 * Every pool, allocation and policy update is a `POST` to the resource URL with
   a `CecropsUpdate` body. The required `kind` member selects the concrete update
   variant. Pool updates are partial; allocation and policy updates replace the
@@ -196,6 +208,10 @@ and the generated Python package metadata.
 Generated output under `*/target/` is not committed. Generated source is not
 edited by hand; project-specific behaviour belongs in the wrappers or in the
 host application.
+
+The generated Java client does not follow the `303` allocation-create redirect;
+[issue #4](https://github.com/uksrc/Calycopis-cecrops/issues/4) tracks changing
+those responses to `201`.
 
 ## Content negotiation and YAML
 
