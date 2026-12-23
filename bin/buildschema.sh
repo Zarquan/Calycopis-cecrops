@@ -30,13 +30,7 @@ set -euo pipefail
 # A shell script to create the combined schema file.
 #
 
-basepath=$(
-    dirname $(
-        realpath $(
-            dirname "$0"
-            )
-        )
-    )
+basepath=$(dirname "$(realpath "$(dirname "$0")")")
 
 source "${basepath}/bin/versions.sh" "${basepath}/config.yaml"
 

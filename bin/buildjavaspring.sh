@@ -30,13 +30,7 @@ set -euo pipefail
 # A shell script to build the Java Spring package from the schema.
 #
 
-basepath=$(
-    dirname $(
-        realpath $(
-            dirname "$0"
-            )
-        )
-    )
+basepath=$(dirname "$(realpath "$(dirname "$0")")")
 
 source "${basepath}/bin/versions.sh" "${basepath}/config.yaml"
 source "${basepath}/bin/maven-home.sh"
@@ -45,7 +39,7 @@ source "${basepath}/bin/maven-home.sh"
 # Build the Java Spring Maven project.
 pushd "${basepath:?}/codegen/java/spring/"
     ./mvnw \
-        -Drevision=${CALYCOPIS_CECROPS_SPRING_VERSION:?} \
-        -Dcalycopis.schema.file=/tmp/${CALYCOPIS_CECROPS_SCHEMA_FILE:?} \
+        "-Drevision=${CALYCOPIS_CECROPS_SPRING_VERSION:?}" \
+        "-Dcalycopis.schema.file=/tmp/${CALYCOPIS_CECROPS_SCHEMA_FILE:?}" \
         clean install
 popd

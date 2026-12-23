@@ -30,13 +30,7 @@ set -euo pipefail
 # A shell script to build the Python client package from the schema.
 #
 
-basepath=$(
-    dirname $(
-        realpath $(
-            dirname "$0"
-            )
-        )
-    )
+basepath=$(dirname "$(realpath "$(dirname "$0")")")
 
 source "${basepath}/bin/versions.sh" "${basepath}/config.yaml"
 source "${basepath}/bin/maven-home.sh"
@@ -45,15 +39,15 @@ source "${basepath}/bin/maven-home.sh"
 # Generate the Python client code.
 pushd "${basepath:?}/codegen/python/client/"
     ./mvnw \
-        -Drevision=${CALYCOPIS_CECROPS_PYTHON_VERSION:?} \
-        -Dcalycopis.schema.file=/tmp/${CALYCOPIS_CECROPS_SCHEMA_FILE:?} \
+        "-Drevision=${CALYCOPIS_CECROPS_PYTHON_VERSION:?}" \
+        "-Dcalycopis.schema.file=/tmp/${CALYCOPIS_CECROPS_SCHEMA_FILE:?}" \
         clean generate-sources
 popd
 
 #
 # Add our Python wrapper classes.
 pushd "${basepath:?}/codegen/python/client/"
-    cp -r \
+    cp -R \
         wrappers \
         target/calycopis_cecrops_client/wrappers
 popd
