@@ -21,6 +21,16 @@
         "value": 100,
         "units": "%"
         }
+      },
+      {
+      "interval": "2026-12-23T17:17:36/2026-12-23T17:18:09",
+      "name": "@deepseek-ai/dsh",
+      "version": "0.2.2-rc.5",
+      "model": "deepseek-v4.1-flash-1017",
+      "contribution": {
+        "value": 2,
+        "units": "%"
+        }
       }
     ]
 -->
@@ -85,8 +95,9 @@ carries the complete set of changes.
 
 The generated Java and Python clients follow the `Calycopis-openapi` pattern and
 use JSON. YAML client transport is intentionally not implemented. The server's
-YAML transport is therefore not exercised by the generated client tests; a
-follow-up issue in the upstream `uksrc` project is to add curl-based tests.
+YAML transport is therefore not exercised by the generated client tests; the
+upstream [issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2) tracks
+the follow-up curl-based tests.
 
 ## Getting started
 

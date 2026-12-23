@@ -21,6 +21,16 @@
         "value": 100,
         "units": "%"
         }
+      },
+      {
+      "interval": "2026-12-23T17:17:36/2026-12-23T17:18:09",
+      "name": "@deepseek-ai/dsh",
+      "version": "0.2.2-rc.5",
+      "model": "deepseek-v4.1-flash-1017",
+      "contribution": {
+        "value": 2,
+        "units": "%"
+        }
       }
     ]
 -->
@@ -43,8 +53,9 @@ OpenAPI schema and generated packages for the Calycopis-broker admin API.
 * Code is generated for a Java Spring Boot server-stub jar, a Java client jar and
   a Python client package.
 * All Java and Python clients use JSON. The server interface also declares YAML.
-  YAML transport is left to a follow-up upstream issue for curl-based tests,
-  rather than being exercised by the generated clients.
+  YAML transport is left to
+  [issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2) for curl-based
+  tests, rather than being exercised by the generated clients.
 * Versions are read from `config.yaml` by `bin/versions.sh`.
 
 ## Project structure
@@ -190,9 +201,10 @@ host application.
 
 The server schema declares both JSON and YAML. The generated Java and Python
 clients use JSON only, matching the `Calycopis-openapi` clients. The server's
-YAML transport is left to a follow-up upstream issue for curl-based tests; this
-project does not include those tests. Do not add YAML client adapters as part
-of unrelated work.
+YAML transport is left to
+[issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2) for curl-based
+tests; this project does not include those tests. Do not add YAML client
+adapters as part of unrelated work.
 
 ## CI/CD
 

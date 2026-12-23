@@ -39,7 +39,7 @@ Date: 2026-12-23
 Scope: `Calycopis-cecrops` — the admin web-service schema, project scaffolding, code generation, and generated Python/Java/Spring packages. No broker code, database or broker tests.
 Issue: [uksrc/Calycopis-openapi#43](https://github.com/uksrc/Calycopis-openapi/issues/43) — create an OpenAPI schema for the admin interface.
 Branch: `20261223-zrq-admin-openapi`.
-Result: [`66ec4bf`](https://github.com/Zarquan/Calycopis-cecrops/commit/66ec4bfae5d12ef1e74a13422c08174e3be1eb89) — implementation commit on the fork; upstream PR and YAML-test issue links are pending manual creation.
+Result: [PR #3](https://github.com/uksrc/Calycopis-cecrops/pull/3) — implementation commits [`66ec4bf`](https://github.com/Zarquan/Calycopis-cecrops/commit/66ec4bfae5d12ef1e74a13422c08174e3be1eb89) and [`d951c15`](https://github.com/Zarquan/Calycopis-cecrops/commit/d951c150bbafa082a70257dd392f8d4805218321).
 
 ## Goal
 
@@ -422,14 +422,15 @@ The work is complete when:
 
 ## Status
 
-status: on-hold
-details: Implementation is complete, verified and committed as
-  [`66ec4bf`](https://github.com/Zarquan/Calycopis-cecrops/commit/66ec4bfae5d12ef1e74a13422c08174e3be1eb89).
-  The branch `20261223-zrq-admin-openapi` is pushed to the `Zarquan` fork. The
-  upstream pull request and the curl-based YAML transport test issue are being
-  opened manually by the repository owner because the available GitHub tokens
-  lack `Pull requests: write` and `Issues: write` permissions. Resume and mark
-  this plan implemented when those links exist.
+status: implemented
+details: Implemented in commits
+  [`66ec4bf`](https://github.com/Zarquan/Calycopis-cecrops/commit/66ec4bfae5d12ef1e74a13422c08174e3be1eb89)
+  and [`d951c15`](https://github.com/Zarquan/Calycopis-cecrops/commit/d951c150bbafa082a70257dd392f8d4805218321)
+  and opened as [PR #3](https://github.com/uksrc/Calycopis-cecrops/pull/3).
+  The schema, Java client, Spring stubs and Python client build, and the schema
+  and Python client tests pass locally. The curl-based YAML transport follow-up
+  is [issue #2](https://github.com/uksrc/Calycopis-cecrops/issues/2). The CI
+  workflow is added; no status checks are attached to the PR yet.
 
 ## AIMetrics
 
@@ -462,6 +463,16 @@ AIMetrics: [
     "model": "deepseek-v4.1-flash-1017",
     "contribution": {
       "value": 100,
+      "units": "%"
+      }
+    },
+    {
+    "interval": "2026-12-23T17:17:36/2026-12-23T17:18:09",
+    "name": "@deepseek-ai/dsh",
+    "version": "0.2.2-rc.5",
+    "model": "deepseek-v4.1-flash-1017",
+    "contribution": {
+      "value": 5,
       "units": "%"
       }
     }
