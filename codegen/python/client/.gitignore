@@ -1,0 +1,6 @@
+build.properties
+/target
+.classpath
+.project
+.settings
+__pycache__/

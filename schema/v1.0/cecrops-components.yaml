@@ -1,0 +1,1279 @@
+#
+# <meta:header>
+#   <meta:licence>
+#     Copyright (c) 2026, University of Manchester (http://www.manchester.ac.uk/)
+#
+#     This work is made available under the Creative Commons
+#     Attribution-ShareAlike 4.0 International licence.
+#
+#     For details of the licence terms see:
+#     https://creativecommons.org/licenses/by-sa/4.0/
+#   </meta:licence>
+# </meta:header>
+#
+# AIMetrics: [
+#     {
+#     "interval": "2026-12-23T16:36:53/2026-12-23T16:50:00",
+#     "name": "@deepseek-ai/dsh",
+#     "version": "0.2.2-rc.5",
+#     "model": "deepseek-v4.1-flash-1017",
+#     "contribution": {
+#       "value": 100,
+#       "units": "%"
+#       }
+#     }
+#   ]
+#
+
+openapi: 3.1.0
+info:
+  title: Calycopis admin components
+  version: "1.0"
+  summary: Calycopis admin components
+  description: >-
+    Components for the Calycopis admin web-service OpenAPI schema.
+  contact:
+    name: Dave Morris
+    url: https://github.com/Zarquan
+  license:
+    name: Creative Commons Attribution Share Alike 4.0 International
+    identifier: CC-BY-SA-4.0
+
+components:
+  schemas:
+
+    CecropsMessageItem:
+      description: >-
+        A structured diagnostic message based on the Message Templates
+        standard. See https://messagetemplates.org/
+      type: object
+      title: CecropsMessageItem
+      properties:
+        kind:
+          description: >-
+            The message type identifier. Typically a URI identifying a
+            human-readable description of the message.
+          type: string
+        time:
+          description: >-
+            The date and time of the message.
+          type: string
+          format: date-time
+        level:
+          description: >-
+            The message level.
+          type: string
+          enum:
+            - DEBUG
+            - INFO
+            - WARN
+            - ERROR
+            - OTHER
+        template:
+          description: >-
+            The message template.
+          type: string
+        values:
+          description: >-
+            A map of name to value properties used to expand the template.
+          type: object
+          additionalProperties:
+            type: string
+        message:
+          description: >-
+            The resulting message text.
+          type: string
+
+    CecropsProblemDetails:
+      description: >-
+        An RFC 9457 problem details object used for every admin error
+        response. The standard members describe the problem type and this
+        occurrence of it. The optional `messages` member is an extension
+        containing structured diagnostics, and additional extension members
+        are allowed.
+      type: object
+      title: CecropsProblemDetails
+      properties:
+        type:
+          description: >-
+            A URI reference identifying the problem type. When absent, the
+            type defaults to `about:blank` as defined by RFC 9457.
+          type: string
+          format: uri
+          examples:
+            - urn:ivoa:calycopis:error:invalid-pool
+            - urn:ivoa:calycopis:error:invalid-storage-pool
+        title:
+          description: >-
+            A short, human-readable summary of the problem type.
+          type: string
+          examples:
+            - Invalid compute pool request
+        status:
+          description: >-
+            The HTTP status code generated for this occurrence of the problem.
+          type: integer
+          format: int32
+          examples:
+            - 400
+        detail:
+          description: >-
+            A human-readable explanation specific to this occurrence of the
+            problem.
+          type: string
+        instance:
+          description: >-
+            A URI reference identifying this specific occurrence, typically
+            the request path.
+          type: string
+          format: uri
+        messages:
+          description: >-
+            Optional structured diagnostic messages about this occurrence.
+          type: array
+          items:
+            $ref: '#/components/schemas/CecropsMessageItem'
+      additionalProperties: true
+
+    CecropsIdentityCreate:
+      description: >-
+        A request to create a local identity.
+      type: object
+      title: CecropsIdentityCreate
+      required:
+        - username
+        - password
+      properties:
+        username:
+          description: >-
+            The username for the new identity. The broker requires a non-blank
+            value and rejects a username already in use.
+          type: string
+          minLength: 1
+        password:
+          description: >-
+            The plain-text password for the new identity. It is write-only and
+            is never returned in a response.
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+
+    CecropsAdminIdentity:
+      description: >-
+        The identity created by an admin request.
+      type: object
+      title: CecropsAdminIdentity
+      required:
+        - uuid
+        - username
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the new identity.
+          type: string
+          format: uuid
+        username:
+          description: >-
+            The username of the new identity.
+          type: string
+
+    CecropsUpdate:
+      description: >-
+        Abstract base class for all admin update commands. The `kind` member
+        identifies the concrete update variant and the endpoint path identifies
+        the resource being changed.
+      type: object
+      title: CecropsUpdate
+      required:
+        - kind
+      discriminator:
+        propertyName: kind
+        mapping:
+          "uri:compute-pool-update": '#/components/schemas/CecropsComputePoolUpdate'
+          "uri:storage-pool-update": '#/components/schemas/CecropsStoragePoolUpdate'
+          "uri:compute-allocation-update": '#/components/schemas/CecropsComputeAllocationUpdate'
+          "uri:storage-allocation-update": '#/components/schemas/CecropsStorageAllocationUpdate'
+          "uri:compute-memory-floor-policy-update": '#/components/schemas/CecropsComputeMemoryFloorPolicyUpdate'
+          "uri:compute-memory-ceiling-policy-update": '#/components/schemas/CecropsComputeMemoryCeilingPolicyUpdate'
+          "uri:compute-owner-policy-update": '#/components/schemas/CecropsComputeOwnerPolicyUpdate'
+          "uri:compute-time-window-policy-update": '#/components/schemas/CecropsComputeTimeWindowPolicyUpdate'
+          "uri:storage-size-floor-policy-update": '#/components/schemas/CecropsStorageSizeFloorPolicyUpdate'
+          "uri:storage-size-ceiling-policy-update": '#/components/schemas/CecropsStorageSizeCeilingPolicyUpdate'
+          "uri:storage-owner-policy-update": '#/components/schemas/CecropsStorageOwnerPolicyUpdate'
+          "uri:storage-time-window-policy-update": '#/components/schemas/CecropsStorageTimeWindowPolicyUpdate'
+      properties:
+        kind:
+          description: >-
+            The update command type identifier.
+          type: string
+
+    CecropsComputePoolCreate:
+      description: >-
+        A request to create a compute resource pool.
+      type: object
+      title: CecropsComputePoolCreate
+      required:
+        - name
+      properties:
+        name:
+          description: >-
+            The unique pool name. The broker rejects a blank name or a name
+            already in use.
+          type: string
+          minLength: 1
+        description:
+          description: >-
+            An optional human-readable description of the pool.
+          type: string
+
+    CecropsComputePool:
+      description: >-
+        A compute resource pool.
+      type: object
+      title: CecropsComputePool
+      required:
+        - uuid
+        - name
+        - priority
+        - enabled
+        - created
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the pool.
+          type: string
+          format: uuid
+        name:
+          description: >-
+            The unique pool name.
+          type: string
+        description:
+          description: >-
+            The human-readable description of the pool.
+          type: string
+        priority:
+          description: >-
+            The ordering priority of the pool. Lower values are tried first.
+          type: integer
+          format: int32
+          minimum: 0
+        enabled:
+          description: >-
+            Whether the pool is enabled for new offers.
+          type: boolean
+        created:
+          description: >-
+            The date and time the pool was created.
+          type: string
+          format: date-time
+
+    CecropsComputePoolUpdate:
+      description: >-
+        A command to change the priority or enabled flag of a compute pool.
+        At least one of `priority` and `enabled` must be present; an absent
+        member is left unchanged.
+      title: CecropsComputePoolUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          properties:
+            priority:
+              description: >-
+                The new ordering priority. Must not be negative.
+              type: integer
+              format: int32
+              minimum: 0
+            enabled:
+              description: >-
+                Whether the pool is enabled for new offers.
+              type: boolean
+          anyOf:
+            - required:
+                - priority
+            - required:
+                - enabled
+
+    CecropsComputeAllocationCreate:
+      description: >-
+        A request to reserve compute capacity in a pool. Omitted start means
+        the current time; omitted end means the allocation is open-ended.
+      type: object
+      title: CecropsComputeAllocationCreate
+      required:
+        - cores
+        - memory
+      properties:
+        cores:
+          description: >-
+            The number of compute cores supplied by this allocation.
+          type: integer
+          format: int64
+          minimum: 1
+        memory:
+          description: >-
+            The amount of memory supplied by this allocation, in GiB.
+          type: integer
+          format: int64
+          minimum: 1
+        start:
+          description: >-
+            The start of the allocation window. When omitted, the current time
+            is used.
+          type: string
+          format: date-time
+        end:
+          description: >-
+            The end of the allocation window. When omitted, the allocation is
+            open-ended. When present it must be after the start.
+          type: string
+          format: date-time
+
+    CecropsComputeAllocation:
+      description: >-
+        A compute allocation belonging to a compute pool.
+      type: object
+      title: CecropsComputeAllocation
+      required:
+        - uuid
+        - pool
+        - cores
+        - memory
+        - start
+        - created
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the allocation.
+          type: string
+          format: uuid
+        pool:
+          description: >-
+            The UUID of the compute pool the allocation belongs to.
+          type: string
+          format: uuid
+        cores:
+          description: >-
+            The number of compute cores supplied by this allocation.
+          type: integer
+          format: int64
+          minimum: 1
+        memory:
+          description: >-
+            The amount of memory supplied by this allocation, in GiB.
+          type: integer
+          format: int64
+          minimum: 1
+        start:
+          description: >-
+            The start of the allocation window.
+          type: string
+          format: date-time
+        end:
+          description: >-
+            The end of the allocation window. Absent means open-ended.
+          type: string
+          format: date-time
+        created:
+          description: >-
+            The date and time the allocation was created.
+          type: string
+          format: date-time
+
+    CecropsComputeAllocationUpdate:
+      description: >-
+        A command to replace the sizes and window of a compute allocation.
+        The cores and memory are required and the start and end follow the
+        create semantics. A change that would leave a live reservation
+        uncovered is refused by the broker.
+      title: CecropsComputeAllocationUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - cores
+            - memory
+          properties:
+            cores:
+              description: >-
+                The new number of compute cores.
+              type: integer
+              format: int64
+              minimum: 1
+            memory:
+              description: >-
+                The new amount of memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+            start:
+              description: >-
+                The new start of the allocation window.
+              type: string
+              format: date-time
+            end:
+              description: >-
+                The new end of the allocation window. Absent means open-ended.
+              type: string
+              format: date-time
+
+    CecropsStoragePoolCreate:
+      description: >-
+        A request to create a storage resource pool. An omitted storage class
+        defaults to VOLUME.
+      type: object
+      title: CecropsStoragePoolCreate
+      required:
+        - name
+      properties:
+        name:
+          description: >-
+            The unique pool name. The broker rejects a blank name or a name
+            already in use.
+          type: string
+          minLength: 1
+        description:
+          description: >-
+            An optional human-readable description of the pool.
+          type: string
+        storageClass:
+          description: >-
+            The storage class supplied by the pool. The default is VOLUME.
+          type: string
+          enum:
+            - VOLUME
+            - BIND
+          default: VOLUME
+
+    CecropsStoragePool:
+      description: >-
+        A storage resource pool.
+      type: object
+      title: CecropsStoragePool
+      required:
+        - uuid
+        - name
+        - priority
+        - enabled
+        - storageClass
+        - created
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the pool.
+          type: string
+          format: uuid
+        name:
+          description: >-
+            The unique pool name.
+          type: string
+        description:
+          description: >-
+            The human-readable description of the pool.
+          type: string
+        priority:
+          description: >-
+            The ordering priority of the pool. Lower values are tried first.
+          type: integer
+          format: int32
+          minimum: 0
+        enabled:
+          description: >-
+            Whether the pool is enabled for new offers.
+          type: boolean
+        storageClass:
+          description: >-
+            The storage class supplied by the pool.
+          type: string
+          enum:
+            - VOLUME
+            - BIND
+        created:
+          description: >-
+            The date and time the pool was created.
+          type: string
+          format: date-time
+
+    CecropsStoragePoolUpdate:
+      description: >-
+        A command to change the priority or enabled flag of a storage pool.
+        At least one of `priority` and `enabled` must be present; an absent
+        member is left unchanged.
+      title: CecropsStoragePoolUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          properties:
+            priority:
+              description: >-
+                The new ordering priority. Must not be negative.
+              type: integer
+              format: int32
+              minimum: 0
+            enabled:
+              description: >-
+                Whether the pool is enabled for new offers.
+              type: boolean
+          anyOf:
+            - required:
+                - priority
+            - required:
+                - enabled
+
+    CecropsStorageAllocationCreate:
+      description: >-
+        A request to reserve storage capacity in a pool. Omitted start means
+        the current time; omitted end means the allocation is open-ended.
+      type: object
+      title: CecropsStorageAllocationCreate
+      required:
+        - size
+      properties:
+        size:
+          description: >-
+            The amount of storage supplied by this allocation, in GiB.
+          type: integer
+          format: int64
+          minimum: 1
+        start:
+          description: >-
+            The start of the allocation window. When omitted, the current time
+            is used.
+          type: string
+          format: date-time
+        end:
+          description: >-
+            The end of the allocation window. When omitted, the allocation is
+            open-ended. When present it must be after the start.
+          type: string
+          format: date-time
+
+    CecropsStorageAllocation:
+      description: >-
+        A storage allocation belonging to a storage pool.
+      type: object
+      title: CecropsStorageAllocation
+      required:
+        - uuid
+        - pool
+        - size
+        - start
+        - created
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the allocation.
+          type: string
+          format: uuid
+        pool:
+          description: >-
+            The UUID of the storage pool the allocation belongs to.
+          type: string
+          format: uuid
+        size:
+          description: >-
+            The amount of storage supplied by this allocation, in GiB.
+          type: integer
+          format: int64
+          minimum: 1
+        start:
+          description: >-
+            The start of the allocation window.
+          type: string
+          format: date-time
+        end:
+          description: >-
+            The end of the allocation window. Absent means open-ended.
+          type: string
+          format: date-time
+        created:
+          description: >-
+            The date and time the allocation was created.
+          type: string
+          format: date-time
+
+    CecropsStorageAllocationUpdate:
+      description: >-
+        A command to replace the size and window of a storage allocation. The
+        size is required and the start and end follow the create semantics. A
+        change that would leave live storage uncovered is refused by the
+        broker.
+      title: CecropsStorageAllocationUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - size
+          properties:
+            size:
+              description: >-
+                The new amount of storage, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+            start:
+              description: >-
+                The new start of the allocation window.
+              type: string
+              format: date-time
+            end:
+              description: >-
+                The new end of the allocation window. Absent means open-ended.
+              type: string
+              format: date-time
+
+    CecropsComputePolicy:
+      description: >-
+        Abstract base class for compute pool policy responses.
+      type: object
+      title: CecropsComputePolicy
+      required:
+        - uuid
+        - pool
+        - kind
+        - name
+        - created
+      discriminator:
+        propertyName: kind
+        mapping:
+          "memory-floor": '#/components/schemas/CecropsComputeMemoryFloorPolicy'
+          "memory-ceiling": '#/components/schemas/CecropsComputeMemoryCeilingPolicy'
+          "owner": '#/components/schemas/CecropsComputeOwnerPolicy'
+          "time-window": '#/components/schemas/CecropsComputeTimeWindowPolicy'
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the policy.
+          type: string
+          format: uuid
+        pool:
+          description: >-
+            The UUID of the pool the policy belongs to.
+          type: string
+          format: uuid
+        kind:
+          description: >-
+            The policy kind identifier.
+          type: string
+        name:
+          description: >-
+            The unique policy name within its pool.
+          type: string
+        created:
+          description: >-
+            The date and time the policy was created.
+          type: string
+          format: date-time
+
+    CecropsComputeMemoryFloorPolicy:
+      description: >-
+        A compute policy that accepts a request only when the requested memory
+        is at least the configured minimum.
+      title: CecropsComputeMemoryFloorPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicy'
+        - type: object
+          required:
+            - minimumMemory
+          properties:
+            minimumMemory:
+              description: >-
+                The minimum requested memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsComputeMemoryCeilingPolicy:
+      description: >-
+        A compute policy that accepts a request only when the requested memory
+        is at most the configured maximum.
+      title: CecropsComputeMemoryCeilingPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicy'
+        - type: object
+          required:
+            - maximumMemory
+          properties:
+            maximumMemory:
+              description: >-
+                The maximum requested memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsComputeOwnerPolicy:
+      description: >-
+        A compute policy that accepts a request only from one named owner.
+      title: CecropsComputeOwnerPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicy'
+        - type: object
+          required:
+            - username
+          properties:
+            username:
+              description: >-
+                The username of the identity allowed to use the pool.
+              type: string
+              minLength: 1
+
+    CecropsComputeTimeWindowPolicy:
+      description: >-
+        A compute policy that accepts a request only when its requested start
+        hour is inside the configured UTC time window.
+      title: CecropsComputeTimeWindowPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicy'
+        - type: object
+          required:
+            - startHour
+            - endHour
+          properties:
+            startHour:
+              description: >-
+                The inclusive start hour, from 0 to 24.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+            endHour:
+              description: >-
+                The exclusive end hour, from 0 to 24. It must be after the
+                start hour; overnight windows are not supported.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+
+    CecropsComputePolicyCreate:
+      description: >-
+        Abstract base class for compute pool policy create requests. The `kind`
+        member identifies the policy kind and selects the concrete schema.
+      type: object
+      title: CecropsComputePolicyCreate
+      required:
+        - kind
+        - name
+      discriminator:
+        propertyName: kind
+        mapping:
+          "memory-floor": '#/components/schemas/CecropsComputeMemoryFloorPolicyCreate'
+          "memory-ceiling": '#/components/schemas/CecropsComputeMemoryCeilingPolicyCreate'
+          "owner": '#/components/schemas/CecropsComputeOwnerPolicyCreate'
+          "time-window": '#/components/schemas/CecropsComputeTimeWindowPolicyCreate'
+      properties:
+        kind:
+          description: >-
+            The compute policy kind.
+          type: string
+        name:
+          description: >-
+            The policy name, unique within its pool.
+          type: string
+          minLength: 1
+
+    CecropsComputeMemoryFloorPolicyCreate:
+      description: >-
+        A request to create a compute memory-floor policy.
+      title: CecropsComputeMemoryFloorPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicyCreate'
+        - type: object
+          required:
+            - minimumMemory
+          properties:
+            minimumMemory:
+              description: >-
+                The minimum requested memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsComputeMemoryCeilingPolicyCreate:
+      description: >-
+        A request to create a compute memory-ceiling policy.
+      title: CecropsComputeMemoryCeilingPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicyCreate'
+        - type: object
+          required:
+            - maximumMemory
+          properties:
+            maximumMemory:
+              description: >-
+                The maximum requested memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsComputeOwnerPolicyCreate:
+      description: >-
+        A request to create a compute owner policy.
+      title: CecropsComputeOwnerPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicyCreate'
+        - type: object
+          required:
+            - username
+          properties:
+            username:
+              description: >-
+                The username of the identity allowed to use the pool.
+              type: string
+              minLength: 1
+
+    CecropsComputeTimeWindowPolicyCreate:
+      description: >-
+        A request to create a compute time-window policy.
+      title: CecropsComputeTimeWindowPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsComputePolicyCreate'
+        - type: object
+          required:
+            - startHour
+            - endHour
+          properties:
+            startHour:
+              description: >-
+                The inclusive start hour, from 0 to 24.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+            endHour:
+              description: >-
+                The exclusive end hour, from 0 to 24, and after the start
+                hour.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+
+    CecropsStoragePolicy:
+      description: >-
+        Abstract base class for storage pool policy responses.
+      type: object
+      title: CecropsStoragePolicy
+      required:
+        - uuid
+        - pool
+        - kind
+        - name
+        - created
+      discriminator:
+        propertyName: kind
+        mapping:
+          "size-floor": '#/components/schemas/CecropsStorageSizeFloorPolicy'
+          "size-ceiling": '#/components/schemas/CecropsStorageSizeCeilingPolicy'
+          "owner": '#/components/schemas/CecropsStorageOwnerPolicy'
+          "time-window": '#/components/schemas/CecropsStorageTimeWindowPolicy'
+      properties:
+        uuid:
+          description: >-
+            The UUID assigned to the policy.
+          type: string
+          format: uuid
+        pool:
+          description: >-
+            The UUID of the pool the policy belongs to.
+          type: string
+          format: uuid
+        kind:
+          description: >-
+            The policy kind identifier.
+          type: string
+        name:
+          description: >-
+            The unique policy name within its pool.
+          type: string
+        created:
+          description: >-
+            The date and time the policy was created.
+          type: string
+          format: date-time
+
+    CecropsStorageSizeFloorPolicy:
+      description: >-
+        A storage policy that accepts a request only when the requested size
+        is at least the configured minimum.
+      title: CecropsStorageSizeFloorPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicy'
+        - type: object
+          required:
+            - minimumSize
+          properties:
+            minimumSize:
+              description: >-
+                The minimum requested storage size, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsStorageSizeCeilingPolicy:
+      description: >-
+        A storage policy that accepts a request only when the requested size
+        is at most the configured maximum.
+      title: CecropsStorageSizeCeilingPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicy'
+        - type: object
+          required:
+            - maximumSize
+          properties:
+            maximumSize:
+              description: >-
+                The maximum requested storage size, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsStorageOwnerPolicy:
+      description: >-
+        A storage policy that accepts a request only from one named owner.
+      title: CecropsStorageOwnerPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicy'
+        - type: object
+          required:
+            - username
+          properties:
+            username:
+              description: >-
+                The username of the identity allowed to use the pool.
+              type: string
+              minLength: 1
+
+    CecropsStorageTimeWindowPolicy:
+      description: >-
+        A storage policy that accepts a request only when its requested start
+        hour is inside the configured UTC time window.
+      title: CecropsStorageTimeWindowPolicy
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicy'
+        - type: object
+          required:
+            - startHour
+            - endHour
+          properties:
+            startHour:
+              description: >-
+                The inclusive start hour, from 0 to 24.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+            endHour:
+              description: >-
+                The exclusive end hour, from 0 to 24, and after the start
+                hour.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+
+    CecropsStoragePolicyCreate:
+      description: >-
+        Abstract base class for storage pool policy create requests. The `kind`
+        member identifies the policy kind and selects the concrete schema.
+      type: object
+      title: CecropsStoragePolicyCreate
+      required:
+        - kind
+        - name
+      discriminator:
+        propertyName: kind
+        mapping:
+          "size-floor": '#/components/schemas/CecropsStorageSizeFloorPolicyCreate'
+          "size-ceiling": '#/components/schemas/CecropsStorageSizeCeilingPolicyCreate'
+          "owner": '#/components/schemas/CecropsStorageOwnerPolicyCreate'
+          "time-window": '#/components/schemas/CecropsStorageTimeWindowPolicyCreate'
+      properties:
+        kind:
+          description: >-
+            The storage policy kind.
+          type: string
+        name:
+          description: >-
+            The policy name, unique within its pool.
+          type: string
+          minLength: 1
+
+    CecropsStorageSizeFloorPolicyCreate:
+      description: >-
+        A request to create a storage size-floor policy.
+      title: CecropsStorageSizeFloorPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicyCreate'
+        - type: object
+          required:
+            - minimumSize
+          properties:
+            minimumSize:
+              description: >-
+                The minimum requested storage size, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsStorageSizeCeilingPolicyCreate:
+      description: >-
+        A request to create a storage size-ceiling policy.
+      title: CecropsStorageSizeCeilingPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicyCreate'
+        - type: object
+          required:
+            - maximumSize
+          properties:
+            maximumSize:
+              description: >-
+                The maximum requested storage size, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsStorageOwnerPolicyCreate:
+      description: >-
+        A request to create a storage owner policy.
+      title: CecropsStorageOwnerPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicyCreate'
+        - type: object
+          required:
+            - username
+          properties:
+            username:
+              description: >-
+                The username of the identity allowed to use the pool.
+              type: string
+              minLength: 1
+
+    CecropsStorageTimeWindowPolicyCreate:
+      description: >-
+        A request to create a storage time-window policy.
+      title: CecropsStorageTimeWindowPolicyCreate
+      allOf:
+        - $ref: '#/components/schemas/CecropsStoragePolicyCreate'
+        - type: object
+          required:
+            - startHour
+            - endHour
+          properties:
+            startHour:
+              description: >-
+                The inclusive start hour, from 0 to 24.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+            endHour:
+              description: >-
+                The exclusive end hour, from 0 to 24, and after the start
+                hour.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+
+    CecropsComputeMemoryFloorPolicyUpdate:
+      description: >-
+        A command to replace a compute memory-floor policy.
+      title: CecropsComputeMemoryFloorPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - minimumMemory
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            minimumMemory:
+              description: >-
+                The new minimum requested memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsComputeMemoryCeilingPolicyUpdate:
+      description: >-
+        A command to replace a compute memory-ceiling policy.
+      title: CecropsComputeMemoryCeilingPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - maximumMemory
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            maximumMemory:
+              description: >-
+                The new maximum requested memory, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsComputeOwnerPolicyUpdate:
+      description: >-
+        A command to replace a compute owner policy.
+      title: CecropsComputeOwnerPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - username
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            username:
+              description: >-
+                The username of the identity allowed to use the pool.
+              type: string
+              minLength: 1
+
+    CecropsComputeTimeWindowPolicyUpdate:
+      description: >-
+        A command to replace a compute time-window policy.
+      title: CecropsComputeTimeWindowPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - startHour
+            - endHour
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            startHour:
+              description: >-
+                The inclusive start hour, from 0 to 24.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+            endHour:
+              description: >-
+                The exclusive end hour, from 0 to 24, and after the start
+                hour.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+
+    CecropsStorageSizeFloorPolicyUpdate:
+      description: >-
+        A command to replace a storage size-floor policy.
+      title: CecropsStorageSizeFloorPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - minimumSize
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            minimumSize:
+              description: >-
+                The new minimum requested storage size, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsStorageSizeCeilingPolicyUpdate:
+      description: >-
+        A command to replace a storage size-ceiling policy.
+      title: CecropsStorageSizeCeilingPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - maximumSize
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            maximumSize:
+              description: >-
+                The new maximum requested storage size, in GiB.
+              type: integer
+              format: int64
+              minimum: 1
+
+    CecropsStorageOwnerPolicyUpdate:
+      description: >-
+        A command to replace a storage owner policy.
+      title: CecropsStorageOwnerPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - username
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            username:
+              description: >-
+                The username of the identity allowed to use the pool.
+              type: string
+              minLength: 1
+
+    CecropsStorageTimeWindowPolicyUpdate:
+      description: >-
+        A command to replace a storage time-window policy.
+      title: CecropsStorageTimeWindowPolicyUpdate
+      allOf:
+        - $ref: '#/components/schemas/CecropsUpdate'
+        - type: object
+          required:
+            - name
+            - startHour
+            - endHour
+          properties:
+            name:
+              description: >-
+                The new policy name.
+              type: string
+              minLength: 1
+            startHour:
+              description: >-
+                The inclusive start hour, from 0 to 24.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24
+            endHour:
+              description: >-
+                The exclusive end hour, from 0 to 24, and after the start
+                hour.
+              type: integer
+              format: int32
+              minimum: 0
+              maximum: 24

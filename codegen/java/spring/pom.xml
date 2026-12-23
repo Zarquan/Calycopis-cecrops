@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--+
+    |
+    | <meta:header>
+    |   <meta:licence>
+    |     Copyright (C) 2026 University of Manchester.
+    |
+    |     This information is free software: you can redistribute it and/or modify
+    |     it under the terms of the GNU General Public License as published by
+    |     the Free Software Foundation, either version 3 of the License, or
+    |     (at your option) any later version.
+    |
+    |     This information is distributed in the hope that it will be useful,
+    |     but WITHOUT ANY WARRANTY; without even the implied warranty of
+    |     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    |     GNU General Public License for more details.
+    |
+    |     You should have received a copy of the GNU General Public License
+    |     along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    |   </meta:licence>
+    | </meta:header>
+    |
+    | AIMetrics: [
+    |     {
+    |     "timestamp": "2026-03-25T12:00:00",
+    |     "name": "Cursor CLI",
+    |     "version": "2026.02.13-41ac335",
+    |     "model": "Claude 4.6 Opus (Thinking)",
+    |     "contribution": {
+    |       "value": 1,
+    |       "units": "%"
+    |       }
+    |     },
+    |     {
+    |     "interval": "2026-12-22T15:39:25/2026-12-22T15:43:12",
+    |     "name": "@deepseek-ai/dsh",
+    |     "version": "0.2.2-rc.5",
+    |     "model": "deepseek-v4.1-flash-1017",
+    |     "contribution": {
+    |       "value": 1,
+    |       "units": "%"
+    |       }
+    |     },
+    |     {
+    |     "interval": "2026-12-23T16:36:53/2026-12-23T16:50:00",
+    |     "name": "@deepseek-ai/dsh",
+    |     "version": "0.2.2-rc.5",
+    |     "model": "deepseek-v4.1-flash-1017",
+    |     "contribution": {
+    |       "value": 100,
+    |       "units": "%"
+    |       }
+    |     }
+    |   ]
+    |
+    +-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.0</version>
+		<relativePath/>
+	</parent>
+	<groupId>net.ivoa.calycopis</groupId>
+	<artifactId>calycopis-cecrops-spring</artifactId>
+	<version>${revision}</version>
+	<packaging>jar</packaging>
+	<name>Calycopis admin Spring Boot</name>
+	<description>Calycopis admin Spring Boot classes generated from the OpenAPI schema</description>
+
+	<properties>
+        <revision>0.0.0</revision>
+		<java.version>21</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <calycopis.spring.package>net.ivoa.calycopis.cecrops.spring</calycopis.spring.package>
+        <calycopis.schema.file>example.yaml</calycopis.schema.file>
+	</properties>
+
+	<dependencies>
+
+        <!--+
+            | Spring dependencies.
+            | https://www.baeldung.com/java-openapi-generator-server#spring
+            +-->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openapitools</groupId>
+            <artifactId>jackson-databind-nullable</artifactId>
+            <version>0.2.10</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-ui</artifactId>
+            <version>1.8.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>javax.annotation</groupId>
+            <artifactId>javax.annotation-api</artifactId>
+            <version>1.3.2</version>
+        </dependency>
+
+        <!--+
+            | https://mkyong.com/spring-boot/package-javax-validation-constraints-does-not-exist/
+            +-->
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+            <version>2.0.1.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>9.1.2.Final</version>
+        </dependency>
+
+        <!--+
+            | https://stackoverflow.com/a/78486709
+            | https://stackoverflow.com/a/76034931
+            +-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--+
+            | Fix to get the test dependencies to load in Eclipse.
+            | These classes are referenced from the OpenAPI generated test classes.
+            +-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>6.1.2</version>
+        </dependency>
+
+	</dependencies>
+
+	<build>
+        <plugins>
+            <!--+
+                | OpenAPI generator from the Spring documentation.
+                | https://www.baeldung.com/java-openapi-generator-server#plugin
+                |
+                | Exclude null values.
+                | @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                | Exclude null values and empty arrays.
+                | @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                +-->
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>7.23.0</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <skipIfSpecIsUnchanged>true</skipIfSpecIsUnchanged>
+                            <inputSpec>${calycopis.schema.file}</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <generateAliasAsModel>false</generateAliasAsModel>
+                            <apiPackage>${calycopis.spring.package}.api</apiPackage>
+                            <modelPackage>${calycopis.spring.package}.model</modelPackage>
+                            <configOptions>
+                                <withXml>false</withXml>
+                                <delegatePattern>true</delegatePattern>
+                                <additionalModelTypeAnnotations>
+                                    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                                </additionalModelTypeAnnotations>
+                                <dateLibrary>java8</dateLibrary>
+                            </configOptions>
+                            <!--+
+                                | Use specific date-time classes.
+                                | https://www.baeldung.com/openapi-map-date-types#use-other-standard-date-classes
+                                +-->
+                            <typeMappings>
+                                <typeMapping>DateTime=Instant</typeMapping>
+                                <typeMapping>Date=Date</typeMapping>
+                            </typeMappings>
+                            <importMappings>
+                                <importMapping>Instant=java.time.Instant</importMapping>
+                                <importMapping>Date=java.util.Date</importMapping>
+                            </importMappings>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+		</plugins>
+	</build>
+
+    <profiles>
+        <profile>
+            <id>uksrc-github-profile</id>
+            <distributionManagement>
+                <repository>
+                    <id>uksrc-github</id>
+                    <name>UKSRC GitHub Packages</name>
+                    <url>https://maven.pkg.github.com/uksrc/Calycopis-cecrops</url>
+                </repository>
+                <snapshotRepository>
+                    <id>uksrc-github</id>
+                    <name>UKSRC GitHub Snapshots</name>
+                    <url>https://maven.pkg.github.com/uksrc/Calycopis-cecrops</url>
+                </snapshotRepository>
+            </distributionManagement>
+        </profile>
+        <profile>
+            <id>uksrc-profile</id>
+            <distributionManagement>
+                <repository>
+                    <id>uksrc-nexus</id>
+                    <url>https://repo.dev.uksrc.org/repository/maven-releases/</url>
+                </repository>
+                <snapshotRepository>
+                    <id>uksrc-nexus</id>
+                    <url>https://repo.dev.uksrc.org/repository/maven-snapshots/</url>
+                </snapshotRepository>
+            </distributionManagement>
+        </profile>
+    </profiles>
+</project>

@@ -1,0 +1,3 @@
+[submodule "isobeon"]
+	path = isobeon
+	url = https://github.com/ivoa/Calycopis-Isobeon.git
