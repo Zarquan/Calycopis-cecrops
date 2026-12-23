@@ -21,6 +21,16 @@
 #       "value": 100,
 #       "units": "%"
 #       }
+#     },
+#     {
+#     "interval": "2026-12-23T18:27:30/2026-12-23T18:28:04",
+#     "name": "@deepseek-ai/dsh",
+#     "version": "0.2.2-rc.5",
+#     "model": "deepseek-v4.1-flash-1017",
+#     "contribution": {
+#       "value": 1,
+#       "units": "%"
+#       }
 #     }
 #   ]
 #
@@ -277,19 +287,13 @@ paths:
               examples:
                 example:
                   summary: Example YAML response
-                  value: 'uuid: 5b2f5cc8-4f1c-4e4e-9c14-0d4c17c6a2e3
-
+                  value: |
+                    uuid: 5b2f5cc8-4f1c-4e4e-9c14-0d4c17c6a2e3
                     name: default
-
                     description: Default compute pool
-
                     priority: 0
-
                     enabled: true
-
-                    created: ''2026-12-23T12:00:00Z''
-
-                    '
+                    created: '2026-12-23T12:00:00Z'
         '404':
           description: Not Found - no compute pool with this UUID exists.
           content:
